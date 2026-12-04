@@ -1,7 +1,7 @@
 import { PDFDocument, degrees } from 'pdf-lib';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-export type Mark = {id:string;kind:'text'|'signature'|'image'|'highlight'|'cover'|'redact';x:number;y:number;width:number;height:number;data?:string};
+export type Mark = {id:string;kind:'text'|'signature'|'image'|'highlight'|'cover'|'redact';x:number;y:number;width:number;height:number;data?:string;text?:string;size?:number};
 export type PagePlan = {id:string;source:number;rotation:number;marks:Mark[]};
 export function clampMark(mark:Mark):Mark { const width=Math.min(1,Math.max(.01,mark.width)),height=Math.min(1,Math.max(.01,mark.height));return {...mark,width,height,x:Math.min(1-width,Math.max(0,mark.x)),y:Math.min(1-height,Math.max(0,mark.y))}; }
 export async function openReader(bytes:Uint8Array) {
