@@ -11,7 +11,7 @@ describe("working tool availability", () => {
     });
   }
   test("file tools remain available", () => {
-    expect(tools.filter((tool) => tool.category === "أدوات الملفات").map((tool) => tool.slug)).toEqual(["pdf-editor", "pdf-compress", "pdf-split", "images-to-pdf", "image-compressor", "pdf-merge"]);
+    expect(tools.filter((tool) => tool.category === "أدوات الملفات").map((tool) => tool.slug)).toEqual(["pdf-editor", "pdf-compress", "pdf-split", "images-to-pdf", "office-to-pdf", "image-compressor", "pdf-merge"]);
   });
   test("unknown tools are not automatically published", () => {
     expect(isToolAvailable("not-yet-verified")).toBe(false);

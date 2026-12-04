@@ -62,6 +62,13 @@ const catalogue: Tool[] = [
     useCases: ["تجميع صور مستندات ممسوحة بالجوال","إرسال إيصالات في ملف واحد","ملف أعمال من صور"],
   },
   {
+    slug: "office-to-pdf", name: "تحويل Word و Excel إلى PDF", description: "حوّل ملف Word ‎(.docx) أو Excel ‎(.xlsx) إلى PDF جاهز للتنزيل مباشرة، مع معاينة قبل التحويل.", icon: "📄", category: "أدوات الملفات",
+    seoTitle: "تحويل Word الى PDF و Excel الى PDF مجاناً | Justlator", seoDescription: "حوّل ملفات Word وExcel إلى PDF مجاناً وبدون رفع: النصوص العربية والجداول والصور تُحوَّل داخل متصفحك ثم تُنزَّل فوراً.",
+    keywords: ["تحويل word الى pdf","تحويل الوورد الى pdf","تحويل excel الى pdf","word to pdf","excel to pdf"], definition: "يقرأ ملف ‎.docx أو جداول Excel محلياً، يعرضها كصفحة A4 للمعاينة، ثم يقسّمها إلى صفحات دون قطع الأسطر ويحفظها في PDF.",
+    importance: ["المعالجة داخل متصفحك؛ لا يُرفع أي ملف أو نص.", "مجانية بلا تسجيل ولا حد لعدد الاستخدامات."],
+    useCases: ["إرسال سيرة ذاتية بصيغة PDF","مشاركة جدول Excel دون تعديل","طباعة تقرير Word"],
+  },
+  {
     slug: "json-formatter", name: "منسّق JSON", description: "نسّق JSON أو صغّره أو رتّب مفاتيحه، واعرف موضع الخطأ بالسطر والعمود.", icon: "🧩", category: "أدوات المطورين",
     seoTitle: "منسق JSON ومدقق أخطاء أونلاين | Justlator", seoDescription: "نسّق وصغّر وتحقق من JSON مع تحديد السطر والعمود للخطأ وترتيب المفاتيح. داخل المتصفح دون إرسال بياناتك.",
     keywords: ["json formatter","تنسيق json","مدقق json","json validator"], definition: "يحلل JSON محلياً ويحدد موضع أول خطأ بدقة مستقلة عن المتصفح، ثم ينسّقه أو يصغّره أو يرتب مفاتيحه.",

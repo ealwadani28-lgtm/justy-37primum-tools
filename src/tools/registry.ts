@@ -12,6 +12,7 @@ import { WidgetStudio } from "./studio/WidgetStudio";
 import { DataWorkspace } from "./studio/DataWorkspace";
 import { SentimentStudio } from "./studio/SentimentStudio";
 import { PdfCompress, PdfSplit, ImagesToPdf } from "./batch/PdfTools";
+import { OfficeToPdf } from "./batch/OfficeToPdf";
 import { JsonTool, CsvTool, RegexTool, Base64Tool } from "./batch/DevTools";
 
 const widget = (slug: string) => function WorkingWidget() { return createElement(WidgetStudio, {slug}); };
@@ -21,7 +22,7 @@ export const toolRegistry: Record<string, ComponentType> = {
  "pdf-merge": PdfStudio, "pdf-editor": PdfEditor, "qr-generator": QrGenerator,
  translator: Translator, whatsapp: Whatsapp, "security-audit": SecurityAudit,
  "sentiment-ai": SentimentStudio,
- "pdf-compress": PdfCompress, "pdf-split": PdfSplit, "images-to-pdf": ImagesToPdf,
+ "pdf-compress": PdfCompress, "pdf-split": PdfSplit, "images-to-pdf": ImagesToPdf, "office-to-pdf": OfficeToPdf,
  "json-formatter": JsonTool, "csv-json": CsvTool, "regex-tester": RegexTool, base64: Base64Tool,
  "countdown": widget("countdown"),
  "counter": widget("counter"),
