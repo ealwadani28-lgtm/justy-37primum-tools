@@ -3,6 +3,11 @@ const availableSlugs = new Set([
   "image-compressor", "pdf-merge", "qr-generator", "translator",
   "whatsapp", "security-audit",
   "ai-content", "ai-image",
+  "pdf-editor", "countdown", "counter", "faq", "polls", "before-after",
+  "recipes", "popup", "menu", "team", "charts", "protection", "pricing",
+  "audio", "timeline", "testimonials", "open-hours", "trust-badges", "gdpr",
+  "form-builder", "sentiment-ai", "marketing-automation", "logistics",
+  "projects-kanban", "crm-pipeline", "payments-dashboard", "bloom-analytics",
 ]);
 
 export function isToolAvailable(slug: string): boolean {

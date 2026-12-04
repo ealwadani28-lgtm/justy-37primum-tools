@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ToolLayout } from "@/components/ToolLayout";
 import { toolRegistry } from "@/tools/registry";
 import { ToolErrorBoundary } from "@/components/ToolErrorBoundary";
+import { PdfEditor } from "@/tools/studio/PdfEditor";
 
 export const Route = createFileRoute("/tools/$slug")({
   component: ToolPage,
@@ -157,6 +158,7 @@ function ToolPage() {
     );
   }
   const Component = toolRegistry[slug];
+  if (slug === "pdf-editor") return <ToolErrorBoundary toolName={tool.name}><PdfEditor /></ToolErrorBoundary>;
 
   return (
     <ToolLayout slug={slug} title={tool.name} description={tool.description}>

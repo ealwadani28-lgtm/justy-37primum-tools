@@ -4,6 +4,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalErrorListener } from "@/components/ToolErrorBoundary";
+import { useEffect } from "react";
+import { setupOffline } from "@/lib/pwa/register";
 
 import appCss from "../styles.css?url";
 
@@ -40,8 +42,6 @@ export const Route = createRootRoute({
       { name: "language", content: "Arabic" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Justlator Tools" },
-      { property: "og:image", content: "https://justlator.com/justlator-logo.png" },
-      { name: "twitter:image", content: "https://justlator.com/justlator-logo.png" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -77,6 +77,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => { void setupOffline().catch(() => {}); }, []);
   return (
     <div className="min-h-screen flex flex-col">
       <GlobalErrorListener />

@@ -1,4 +1,5 @@
 import { isToolAvailable } from "./tool-availability";
+import { toolDetails } from "./tool-details";
 
 export type Tool = {
   slug: string;
@@ -26,7 +27,19 @@ export const SITE = {
   tagline: "أدوات ويب عربية مجانية",
 };
 
-export const allTools: Tool[] = [
+const catalogue: Tool[] = [
+  {
+    slug: "pdf-editor",
+    name: "ورق — محرر PDF",
+    description: "اقرأ مستندك وأضف نصوصاً وصوراً وتوقيعاً مرئياً ورتّب صفحاته ونزّله محلياً.",
+    icon: "✒️", category: "أدوات الملفات",
+    seoTitle: "ورق | محرر PDF عربي للتوقيع والكتابة بدون رفع — Justlator",
+    seoDescription: "محرر PDF محلي للقراءة وإضافة النصوص والصور والتوقيع المرئي والحجب وترتيب وحذف وتدوير الصفحات. ملفاتك لا تغادر الجهاز؛ ليس توقيعاً بشهادة رقمية.",
+    keywords: ["تعديل pdf", "توقيع pdf", "كتابة على pdf", "محرر pdf عربي", "pdf بدون رفع"],
+    definition: "مساحة مستندات محلية تستخدم PDF.js للقراءة وpdf-lib للتصدير. الصفحات التي تضيف عليها عناصر تُحفظ كصور فلا يبقى النص المخفي قابلاً للاستخراج منها؛ الصفحات غير المعدلة تحتفظ بمحتواها الأصلي.",
+    importance: ["ملفاتك لا تغادر الجهاز.", "التوقيع مرئي وليس توقيعاً رقمياً بشهادة."],
+    useCases: ["إضافة تعليق أو توقيع", "إضافة صورة على مستند", "حجب بيانات حساسة", "إعادة ترتيب صفحات ملف"],
+  },
   {
     slug: "image-compressor",
     name: "ضغط وتحويل الصور",
@@ -826,5 +839,15 @@ export const allTools: Tool[] = [
     targetAudience: ["الوكالات الرقمية", "المسوّقون الرقميون", "مديرو المنتجات", "الإدارة التنفيذية"],
   },
 ];
+
+export const allTools: Tool[] = catalogue.map(tool => {
+  const detail = toolDetails[tool.slug];
+  if (!detail) return tool;
+  return {...tool, name: detail.name ?? tool.name, description: detail.description, definition: detail.definition,
+    seoTitle: `${detail.name ?? tool.name} | Justlator — أدوات عربية`, seoDescription: detail.description,
+    importance: ["تخصيص الناتج من بياناتك بدلاً من أمثلة ثابتة.", detail.definition],
+    useCases: [detail.description],
+  };
+});
 
 export const tools = allTools.filter((tool) => isToolAvailable(tool.slug));

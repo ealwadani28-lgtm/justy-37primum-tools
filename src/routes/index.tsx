@@ -98,7 +98,7 @@ function Index() {
     name: c,
     tools: tools.filter((t) => t.category === c),
   }));
-  const featuredSlugs = ["image-compressor", "pdf-merge", "qr-generator", "whatsapp"];
+  const featuredSlugs = ["pdf-editor", "image-compressor", "pdf-merge", "qr-generator", "whatsapp"];
   const featured = featuredSlugs
     .map((s) => tools.find((t) => t.slug === s))
     .filter((t): t is NonNullable<typeof t> => Boolean(t));

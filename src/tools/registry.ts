@@ -1,74 +1,47 @@
-import { ComponentType } from "react";
+import { createElement, type ComponentType } from "react";
 import { QrGenerator } from "./QrGenerator";
-import { Countdown } from "./Countdown";
-import { Counter } from "./Counter";
-import { Faq } from "./Faq";
-import { Polls } from "./Polls";
-import { BeforeAfter } from "./BeforeAfter";
 import { Translator } from "./Translator";
-import { Recipes } from "./Recipes";
-import { Popup } from "./Popup";
-import { Menu } from "./Menu";
-import { Team } from "./Team";
-import { Charts } from "./Charts";
-import { Protection } from "./Protection";
-import { Pricing } from "./Pricing";
-import { Audio } from "./Audio";
-import { Timeline } from "./Timeline";
-import { Testimonials } from "./Testimonials";
-import { OpenHours } from "./OpenHours";
-import { TrustBadges } from "./TrustBadges";
-import { Gdpr } from "./Gdpr";
 import { Whatsapp } from "./Whatsapp";
-import { FormBuilder } from "./FormBuilder";
 import { SecurityAudit } from "./SecurityAudit";
-import { SentimentAi } from "./SentimentAi";
-import { MarketingAutomation } from "./MarketingAutomation";
-import { Logistics } from "./Logistics";
-import { ProjectsKanban } from "./ProjectsKanban";
-import { CrmPipeline } from "./CrmPipeline";
-import { PaymentsDashboard } from "./PaymentsDashboard";
-
-import { BloomAnalytics } from "./BloomAnalytics";
 import { AiContent } from "./AiContent";
 import { AiImage } from "./AiImage";
 import { ImageStudio } from "./ImageStudio";
 import { PdfStudio } from "./PdfStudio";
+import { PdfEditor } from "./studio/PdfEditor";
+import { WidgetStudio } from "./studio/WidgetStudio";
+import { DataWorkspace } from "./studio/DataWorkspace";
+import { SentimentStudio } from "./studio/SentimentStudio";
 
+const widget = (slug: string) => function WorkingWidget() { return createElement(WidgetStudio, {slug}); };
+const workspace = (slug: string) => function WorkingWorkspace() { return createElement(DataWorkspace, {slug}); };
 export const toolRegistry: Record<string, ComponentType> = {
-  "ai-content": AiContent,
-  "ai-image": AiImage,
-  "image-compressor": ImageStudio,
-  "pdf-merge": PdfStudio,
-  "qr-generator": QrGenerator,
-  countdown: Countdown,
-  counter: Counter,
-  faq: Faq,
-  polls: Polls,
-  "before-after": BeforeAfter,
-  translator: Translator,
-  recipes: Recipes,
-  popup: Popup,
-  menu: Menu,
-  team: Team,
-  charts: Charts,
-  protection: Protection,
-  pricing: Pricing,
-  audio: Audio,
-  timeline: Timeline,
-  testimonials: Testimonials,
-  "open-hours": OpenHours,
-  "trust-badges": TrustBadges,
-  gdpr: Gdpr,
-  whatsapp: Whatsapp,
-  "form-builder": FormBuilder,
-  "security-audit": SecurityAudit,
-  "sentiment-ai": SentimentAi,
-  "marketing-automation": MarketingAutomation,
-  logistics: Logistics,
-  "projects-kanban": ProjectsKanban,
-  "crm-pipeline": CrmPipeline,
-  "payments-dashboard": PaymentsDashboard,
-  
-  "bloom-analytics": BloomAnalytics,
+ "ai-content": AiContent, "ai-image": AiImage, "image-compressor": ImageStudio,
+ "pdf-merge": PdfStudio, "pdf-editor": PdfEditor, "qr-generator": QrGenerator,
+ translator: Translator, whatsapp: Whatsapp, "security-audit": SecurityAudit,
+ "sentiment-ai": SentimentStudio,
+ "countdown": widget("countdown"),
+ "counter": widget("counter"),
+ "faq": widget("faq"),
+ "polls": widget("polls"),
+ "before-after": widget("before-after"),
+ "recipes": widget("recipes"),
+ "popup": widget("popup"),
+ "menu": widget("menu"),
+ "team": widget("team"),
+ "charts": widget("charts"),
+ "protection": widget("protection"),
+ "pricing": widget("pricing"),
+ "audio": widget("audio"),
+ "timeline": widget("timeline"),
+ "testimonials": widget("testimonials"),
+ "open-hours": widget("open-hours"),
+ "trust-badges": widget("trust-badges"),
+ "gdpr": widget("gdpr"),
+ "form-builder": widget("form-builder"),
+ "marketing-automation": workspace("marketing-automation"),
+ "logistics": workspace("logistics"),
+ "projects-kanban": workspace("projects-kanban"),
+ "crm-pipeline": workspace("crm-pipeline"),
+ "payments-dashboard": workspace("payments-dashboard"),
+ "bloom-analytics": workspace("bloom-analytics"),
 };
