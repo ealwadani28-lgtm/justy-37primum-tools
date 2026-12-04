@@ -50,7 +50,7 @@ self.onmessage = async (event: MessageEvent<TranslationRequest>) => {
     }
     send({ type: "complete", text: result });
   } catch (error) {
-    send({ type: "error", message: error instanceof Error && /اكتب|اختر|قسّم|متاحة|طويل|محفوظ/u.test(error.message)
+    send({ type: "error", message: error instanceof Error && /اكتب|اختر|النص|قسّم|متاحة|طويل|محفوظ/u.test(error.message)
       ? error.message
       : "تعذّر تجهيز أو تشغيل حزمة الترجمة. تحقق من الاتصال والمساحة المتاحة، ثم حاول مجدداً؛ لم يُرسل نصك أو ملفك لأي خدمة ترجمة." });
   } finally { busy = false; }

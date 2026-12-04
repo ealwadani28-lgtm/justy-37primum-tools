@@ -33,6 +33,13 @@ export function splitTranslationText(text: string): string[] {
   });
 }
 
+/** Dominant script of the text: the model direction must follow what the user actually pasted. */
+export function detectLanguage(text: string): TranslationLanguage | null {
+  const ar = (text.match(/[\u0600-\u06ff]/gu) ?? []).length, en = (text.match(/[A-Za-z]/g) ?? []).length;
+  if (!ar && !en) return null;
+  return ar >= en ? "ar" : "en";
+}
+
 export function validateTranslation(request: TranslationRequest) {
   if (!request.text.trim()) throw new Error("اكتب أو الصق النص المراد ترجمته.");
   if (request.source === request.target) throw new Error("اختر لغتين مختلفتين.");
@@ -40,5 +47,7 @@ export function validateTranslation(request: TranslationRequest) {
   if (!(request.source === "ar" || request.source === "en") || !(request.target === "ar" || request.target === "en")) {
     throw new Error("الترجمة المحلية متاحة بين العربية والإنجليزية.");
   }
+  const detected = detectLanguage(request.text);
+  if (detected && detected !== request.source) throw new Error(detected === "en" ? "النص إنجليزي؛ اختر «من الإنجليزية»." : "النص عربي؛ اختر «من العربية».");
   return splitTranslationText(request.text);
 }

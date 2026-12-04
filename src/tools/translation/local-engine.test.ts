@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { LOCAL_MODELS, splitTranslationText, validateTranslation } from "./local-engine";
+import { detectLanguage, LOCAL_MODELS, splitTranslationText, validateTranslation } from "./local-engine";
 
 describe("private local translation", () => {
   test("Arabic input selects an Arabic-to-English local model", () => {
@@ -15,6 +15,11 @@ describe("private local translation", () => {
     expect(chunks.every(chunk => chunk.length <= 300)).toBe(true);
     expect(chunks.join(" ").split(/\s+/u).filter(Boolean)).toEqual(text.split(/\s+/u));
     expect(chunks).toContain("\n\n");
+  });
+  test("English text is detected so it is never fed to the Arabic model", () => {
+    expect(detectLanguage("A bitter conflict is brewing (alluding to Manshim).")).toBe("en");
+    expect(detectLanguage("صراع مرير بينهم")).toBe("ar");
+    expect(() => validateTranslation({ text: "A bitter conflict", source: "ar", target: "en" })).toThrow();
   });
   test("same-language input cannot return a pretend translation", () => {
     expect(() => validateTranslation({ text: "مرحباً", source: "ar", target: "ar" })).toThrow();

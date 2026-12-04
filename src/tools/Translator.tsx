@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, Check, Copy, Download, FileText, Languages, Loader2, ShieldCheck, Square, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { arNumber, toArabicDigits } from "@/lib/utils";
-import { validateTranslation } from "./translation/local-engine";
+import { detectLanguage, validateTranslation } from "./translation/local-engine";
 import type { TranslationEvent, TranslationLanguage } from "./translation/local-engine";
 
 export function Translator({ initialSource = "en" }: { initialSource?: TranslationLanguage }) {
@@ -57,7 +57,7 @@ export function Translator({ initialSource = "en" }: { initialSource?: Translati
       if (file.size > 40000) throw new Error("الملف طويل جداً؛ الصق جزءاً من النص بدلاً منه.");
       const value = await file.text();
       if (value.length > 10000) throw new Error("الملف يتجاوز الحد؛ الصق جزءاً من النص بدلاً منه.");
-      resetOutput(); setText(value);
+      resetOutput(); setText(value); { const lang = detectLanguage(value); if (lang) setSource(lang); }
     } catch (err) { setError(err instanceof Error ? err.message : "تعذّرت قراءة الملف."); }
     if (fileInput.current) fileInput.current.value = "";
   }
@@ -85,7 +85,7 @@ export function Translator({ initialSource = "en" }: { initialSource?: Translati
     <div className="grid md:grid-cols-2 gap-5">
       <div className="min-w-0 space-y-2">
         <div className="flex justify-between gap-2"><label htmlFor="translation-source" className="font-semibold">النص الأصلي</label><span className="text-xs text-muted-foreground">{arNumber(text.length)} / {arNumber(10000)}</span></div>
-        <textarea id="translation-source" dir="auto" value={text} disabled={loading} onChange={e => { setText(e.target.value); resetOutput(); }} className="w-full h-72 md:h-80 resize-y bg-input/40 border border-border rounded-lg p-4 text-base leading-loose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="اكتب أو الصق النص هنا…" />
+        <textarea id="translation-source" dir="auto" value={text} disabled={loading} onChange={e => { const v = e.target.value; setText(v); const lang = detectLanguage(v); if (lang) setSource(lang); resetOutput(); }} className="w-full h-72 md:h-80 resize-y bg-input/40 border border-border rounded-lg p-4 text-base leading-loose focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" placeholder="اكتب أو الصق النص هنا…" />
       </div>
       <div className="min-w-0 space-y-2">
         <label htmlFor="translation-result" className="font-semibold block">الترجمة{result && !complete ? " — غير مكتملة" : ""}</label>
