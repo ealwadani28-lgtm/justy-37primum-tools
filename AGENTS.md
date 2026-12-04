@@ -8,3 +8,4 @@
 - Translation runs in a browser-only Web Worker using quantized bilingual models; cache public model assets only and never send or persist user text, so pasted text and optional TXT files share the same privacy guarantee.
 
 - Large runtime binaries (translation ort-wasm) are excluded from PWA precache and cached on first use — workbox fails the build on files over the precache limit.
+- Multi-file outputs (e.g. PDF split) download as one ZIP built in-browser with fflate; browsers block repeated programmatic downloads.
