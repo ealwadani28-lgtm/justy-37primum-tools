@@ -21,7 +21,13 @@ export default defineConfig({
         navigateFallback: null,
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         globPatterns: ["**/*.{js,mjs,css,png,woff,woff2,wasm}"],
+        // The translation runtime wasm (~27 MB) is too large to precache; cache it on first use instead.
+        globIgnores: ["**/ort-wasm*.wasm"],
         runtimeCaching: [{
+          urlPattern: ({ url }) => url.origin === self.location.origin && /^\/assets\/ort-wasm[^/]*\.wasm$/.test(url.pathname),
+          handler: "CacheFirst",
+          options: { cacheName: "translation-runtime", expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [200] } },
+        }, {
           urlPattern: ({ request, url }) => request.mode === "navigate" && url.origin === self.location.origin && /^\/(?:$|tools\/[a-z0-9-]+\/?$|translate-arabic-english-offline\/?$|about\/?$|privacy\/?$|terms\/?$)/.test(url.pathname) && !url.pathname.startsWith("/~oauth"),
           handler: "NetworkFirst",
           options: { networkTimeoutSeconds: 4, cacheableResponse: { statuses: [200] } },
