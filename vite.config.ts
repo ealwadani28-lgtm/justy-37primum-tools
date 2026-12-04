@@ -22,7 +22,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         globPatterns: ["**/*.{js,mjs,css,png,woff,woff2,wasm}"],
         runtimeCaching: [{
-          urlPattern: ({ request, url }) => request.mode === "navigate" && url.origin === self.location.origin && /^\/(?:$|tools\/[a-z0-9-]+\/?$|about\/?$|privacy\/?$|terms\/?$)/.test(url.pathname) && !url.pathname.startsWith("/~oauth"),
+          urlPattern: ({ request, url }) => request.mode === "navigate" && url.origin === self.location.origin && /^\/(?:$|tools\/[a-z0-9-]+\/?$|translate-arabic-english-offline\/?$|about\/?$|privacy\/?$|terms\/?$)/.test(url.pathname) && !url.pathname.startsWith("/~oauth"),
           handler: "NetworkFirst",
           options: { networkTimeoutSeconds: 4, cacheableResponse: { statuses: [200] } },
         }],

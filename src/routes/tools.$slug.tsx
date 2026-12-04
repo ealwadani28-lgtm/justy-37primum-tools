@@ -159,6 +159,23 @@ function ToolPage() {
   }
   const Component = toolRegistry[slug];
   if (slug === "pdf-editor") return <ToolErrorBoundary toolName={tool.name}><PdfEditor /></ToolErrorBoundary>;
+  if (slug === "translator") return (
+    <main className="max-w-5xl mx-auto px-4 md:px-6 py-10 space-y-7">
+      <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← جميع أدوات Justlator</Link>
+      <header className="space-y-3">
+        <h1 className="text-3xl md:text-4xl font-bold leading-relaxed">ترجمة انجليزي عربي — مترجم النصوص</h1>
+        <p className="text-muted-foreground leading-relaxed">{tool.description}</p>
+      </header>
+      <section className="border-y border-border py-6" aria-label="مترجم النصوص">
+        {Component && <ToolErrorBoundary toolName={tool.name}><Component /></ToolErrorBoundary>}
+      </section>
+      <section className="space-y-3">
+        <h2 className="text-2xl font-bold">خصوصية النصوص والملفات</h2>
+        <p className="text-muted-foreground leading-loose">فتح ملف TXT اختياري وليس شرطاً للترجمة. الملف يُقرأ محلياً، والنص الملصق يُترجم داخل المتصفح دون إرساله إلى خدمة خارجية. أول استخدام يتطلب تنزيل حزمة اللغة العامة وقد يستغرق عدة دقائق؛ راجع الترجمة الآلية قبل اعتمادها.</p>
+        <Link to="/translate-arabic-english-offline" className="text-primary underline underline-offset-4">ترجمة عربي انجليزي بدون نت — متى تعمل وما حدودها؟</Link>
+      </section>
+    </main>
+  );
 
   return (
     <ToolLayout slug={slug} title={tool.name} description={tool.description}>

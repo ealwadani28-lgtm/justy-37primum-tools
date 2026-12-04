@@ -16,6 +16,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TranslateArabicEnglishOfflineRouteImport } from './routes/translate-arabic-english-offline'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as ToolsSlugRouteImport } from './routes/tools.$slug'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -59,6 +60,12 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TranslateArabicEnglishOfflineRoute =
+  TranslateArabicEnglishOfflineRouteImport.update({
+    id: '/translate-arabic-english-offline',
+    path: '/translate-arabic-english-offline',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
@@ -107,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/translate-arabic-english-offline': typeof TranslateArabicEnglishOfflineRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/tools/$slug': typeof ToolsSlugRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -123,6 +131,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/translate-arabic-english-offline': typeof TranslateArabicEnglishOfflineRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/tools/$slug': typeof ToolsSlugRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -140,6 +149,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/translate-arabic-english-offline': typeof TranslateArabicEnglishOfflineRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/tools/$slug': typeof ToolsSlugRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/translate-arabic-english-offline'
     | '/email/unsubscribe'
     | '/tools/$slug'
     | '/lovable/email/suppression'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/translate-arabic-english-offline'
     | '/email/unsubscribe'
     | '/tools/$slug'
     | '/lovable/email/suppression'
@@ -190,6 +202,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
+    | '/translate-arabic-english-offline'
     | '/email/unsubscribe'
     | '/tools/$slug'
     | '/lovable/email/suppression'
@@ -207,6 +220,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  TranslateArabicEnglishOfflineRoute: typeof TranslateArabicEnglishOfflineRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   ToolsSlugRoute: typeof ToolsSlugRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -265,6 +279,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/translate-arabic-english-offline': {
+      id: '/translate-arabic-english-offline'
+      path: '/translate-arabic-english-offline'
+      fullPath: '/translate-arabic-english-offline'
+      preLoaderRoute: typeof TranslateArabicEnglishOfflineRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/email/unsubscribe': {
@@ -327,6 +348,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  TranslateArabicEnglishOfflineRoute: TranslateArabicEnglishOfflineRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   ToolsSlugRoute: ToolsSlugRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,

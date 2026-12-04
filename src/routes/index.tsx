@@ -10,6 +10,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { SecurityShowcase } from "@/components/showcases/SecurityShowcase";
 import { WhatsappShowcase } from "@/components/showcases/WhatsappShowcase";
+import { Button } from "@/components/ui/button";
 
 
 const HOME_TITLE = `Justlator Tools | ${arNumber(tools.length)} أدوات عربية ونتائج حقيقية`;
@@ -98,7 +99,7 @@ function Index() {
     name: c,
     tools: tools.filter((t) => t.category === c),
   }));
-  const featuredSlugs = ["pdf-editor", "image-compressor", "pdf-merge", "qr-generator", "whatsapp"];
+  const featuredSlugs = ["translator", "pdf-editor", "image-compressor", "pdf-merge", "qr-generator", "whatsapp"];
   const featured = featuredSlugs
     .map((s) => tools.find((t) => t.slug === s))
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
@@ -163,6 +164,8 @@ function Index() {
           </p>
 
           <div className="mt-10 flex items-center justify-center gap-4 flex-wrap">
+            <Button asChild size="lg"><Link to="/tools/$slug" params={{ slug: "translator" }}>ترجم النص وانسخ النتيجة <ArrowLeft className="size-4" /></Link></Button>
+            <Button asChild variant="outline" size="lg"><Link to="/translate-arabic-english-offline">ترجمة عربي انجليزي بدون نت</Link></Button>
             <a
               href="#categories"
               className="relative group bg-mint-gold-gradient text-[oklch(0.18_0.02_200)] font-bold px-7 py-3.5 rounded-2xl shadow-gold-glow hover:scale-[1.03] transition-all overflow-hidden shimmer-gold"
@@ -219,6 +222,12 @@ function Index() {
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4 mb-8">
+          <Link to="/tools/$slug" params={{ slug: "translator" }} className="border border-border rounded-lg bg-card p-6 space-y-3 hover:border-primary transition-colors">
+            <span className="text-4xl" aria-hidden>🌐</span>
+            <h3 className="text-xl font-bold">ترجمة انجليزي عربي — الصق، ترجم، انسخ</h3>
+            <p className="text-sm text-muted-foreground">نصوصك تبقى على جهازك. ترجمة محلية دون رفع مستند أو تسجيل.</p>
+            <span className="inline-flex items-center gap-2 text-primary text-sm">افتح المترجم <ArrowLeft className="size-4" /></span>
+          </Link>
           {featured.filter((tool) => tool.category === "أدوات الملفات").map((tool) => (
             <Link key={tool.slug} to="/tools/$slug" params={{ slug: tool.slug }} className="border border-border rounded-lg bg-card p-6 space-y-3 hover:border-primary transition-colors">
               <span className="text-4xl" aria-hidden>{tool.icon}</span>

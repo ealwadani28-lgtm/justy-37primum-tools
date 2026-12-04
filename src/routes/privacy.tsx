@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SITE } from "@/data/tools";
+import { toArabicDigits } from "@/lib/utils";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/privacy")({
 });
 
 function PrivacyPage() {
-  const lastUpdated = "26 مايو 2026";
+  const lastUpdated = toArabicDigits("4 ديسمبر 2026");
   return (
     <div className="max-w-3xl mx-auto px-6 py-16 prose-content">
       <Link to="/" className="text-sm text-muted-foreground hover:text-primary inline-flex items-center gap-2 mb-8">
@@ -56,6 +57,11 @@ function PrivacyPage() {
             <li><strong>الكوكيز (Cookies):</strong> ملفات صغيرة لحفظ تفضيلاتك (مثل الوضع الليلي) وتشغيل الإعلانات.</li>
             <li><strong>المدخلات داخل الأدوات:</strong> النصوص أو البيانات التي تُدخلها داخل الأدوات تُعالَج في متصفحك ولا تُرسَل لخوادمنا إلا إذا تطلّبت الأداة ذلك صراحةً.</li>
           </ul>
+        </section>
+
+        <section>
+          <h2 className="text-2xl font-bold mb-3 text-foreground">خصوصية المترجم المحلي</h2>
+          <p>النصوص الملصقة وملفات TXT الاختيارية في المترجم تُقرأ وتُترجم داخل المتصفح، ولا نرفعها أو نحفظها في الموقع. تُنزّل ملفات النموذج العامة من Hugging Face وملفات تشغيله من شبكة توزيع عامة؛ هذه الخدمات تتلقى طلبات التنزيل وبيانات الاتصال المعتادة، وليس نص الترجمة. قد يحتفظ المتصفح بحزم اللغة العامة لتشغيلها مجدداً، ولا تُخزّن النصوص المدخلة معها.</p>
         </section>
 
         <section>
