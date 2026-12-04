@@ -84,13 +84,32 @@ const CATEGORY_META: Record<string, CatMeta> = {
   "تواصل":  { Icon: MessageSquare,      blurb: "إدارة المحادثات، أتمتة الرسائل وربط فرق العمل بمنصات تواصل موحّدة وكفؤة.",              hue: "220" },
   "أمان":   { Icon: ShieldCheck,        blurb: "حماية موقعك من الاختراق، تأمين بيانات الزوّار، وفحص الثغرات الأمنية تلقائياً.",         hue: "15"  },
   "بيانات": { Icon: BarChart3,          blurb: "تحليلات ذكية ولوحات بيانات تفاعلية تساعدك على اتخاذ قرارات مبنية على أرقام دقيقة.",      hue: "175" },
-  "أدوات":  { Icon: Sparkles,           blurb: "أدوات يومية سريعة ومتنوعة تختصر عليك الوقت في المهام المتكررة.",                          hue: "260" },
+  "أدوات":  { Icon: Sparkles,           blurb: "أدوات سريعة ومتنوعة تختصر عليك الوقت في المهام المتكررة.",                                hue: "260" },
   "أعمال":  { Icon: Briefcase,          blurb: "إدارة عمليات الأعمال، الفرق والمشاريع بكفاءة عالية ولوحات تحكم شاملة.",                  hue: "85"  },
   "ذكاء اصطناعي": { Icon: Sparkles,     blurb: "أدوات مدعومة بأقوى نماذج الذكاء الاصطناعي: توليد محتوى، إنشاء صور، وتحليل مشاعر فوري.", hue: "280" },
 };
 
 function catSlug(c: string) {
   return `cat-${encodeURIComponent(c)}`;
+}
+
+// Category headings must never repeat the word "أدوات" (e.g. "أدوات أدوات الملفات").
+const CATEGORY_TITLES: Record<string, string> = {
+  "أدوات": "أدوات يومية",
+};
+
+function categoryTitle(name: string) {
+  const override = CATEGORY_TITLES[name];
+  if (override) return override;
+  return name.startsWith("أدوات") ? name : `أدوات ${name}`;
+}
+
+// Proper Arabic count phrasing: أداة واحدة / أداتان / ٣ أدوات / ١١ أداة.
+function toolCountLabel(n: number) {
+  if (n === 1) return "أداة واحدة";
+  if (n === 2) return "أداتان";
+  if (n >= 3 && n <= 10) return `${arNumber(n)} أدوات`;
+  return `${arNumber(n)} أداة`;
 }
 
 function Index() {
@@ -318,7 +337,7 @@ function Index() {
                 {/* Content */}
                 <div className="relative mt-16">
                   <h3 className="text-2xl font-extrabold tracking-tight mb-2 text-foreground">
-                    أدوات {name}
+                    {categoryTitle(name)}
                   </h3>
                   <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 mb-5">
                     {meta.blurb}
@@ -330,7 +349,7 @@ function Index() {
                     استكشف الفئة
                     <ArrowLeft className="w-4 h-4" />
                     <span className="ms-2 text-[10px] font-medium opacity-70">
-                      {arNumber(items.length)} أداة
+                      {toolCountLabel(items.length)}
                     </span>
                   </div>
                 </div>
@@ -389,12 +408,12 @@ function Index() {
                       <Icon className="w-5 h-5" style={{ color }} strokeWidth={2.25} />
                     </div>
                     <div>
-                      <h3 className="text-2xl font-bold tracking-tight">أدوات {name}</h3>
+                      <h3 className="text-2xl font-bold tracking-tight">{categoryTitle(name)}</h3>
                       <p className="text-xs text-muted-foreground mt-1">{meta.blurb}</p>
                     </div>
                   </div>
                   <span className="text-[11px] text-emerald-600 bg-emerald-500/10 border border-emerald-400/30 px-3 py-1 rounded-full font-bold">
-                    {arNumber(items.length)} أدوات
+                    {toolCountLabel(items.length)}
                   </span>
                 </div>
 
