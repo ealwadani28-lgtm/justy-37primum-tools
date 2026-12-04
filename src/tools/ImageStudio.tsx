@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { arNumber } from "@/lib/utils";
 
 type Fmt = "image/jpeg" | "image/webp" | "image/png";
 const EXT: Record<Fmt, string> = { "image/jpeg": "jpg", "image/webp": "webp", "image/png": "png" };
 const kb = (b: number) => `${arNumber(Math.round(b / 1024))} ك.ب`;
 
-type Item = { file: File; out?: Blob; url?: string; w?: number; h?: number };
+type Item = { file: File; out?: Blob; url?: string; w?: number; h?: number; filename?: string };
 
 async function processFile(file: File, fmt: Fmt, quality: number, maxW: number) {
   const bmp = await createImageBitmap(file);
@@ -13,9 +14,11 @@ async function processFile(file: File, fmt: Fmt, quality: number, maxW: number) 
   const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) { bmp.close(); throw new Error("Canvas unavailable"); }
   if (fmt === "image/jpeg") { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
   ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
   const blob = await new Promise<Blob>((r, j) => c.toBlob((b) => (b ? r(b) : j(new Error("fail"))), fmt, quality));
   return { blob, w, h };
 }
@@ -35,14 +38,13 @@ export function ImageStudio() {
     for (const file of files) {
       try {
         const { blob, w, h } = await processFile(file, fmt, quality, maxW);
-        out.push({ file, out: blob, url: URL.createObjectURL(blob), w, h });
+        out.push({ file, out: blob, url: URL.createObjectURL(blob), w, h, filename: file.name.replace(/\.[^.]+$/, "") + "." + EXT[blob.type as Fmt] });
       } catch { out.push({ file }); }
     }
     setItems(out);
     setBusy(false);
   };
 
-  const name = (f: File) => f.name.replace(/\.[^.]+$/, "") + "." + EXT[fmt];
 
   return (
     <div className="space-y-5">
@@ -63,7 +65,7 @@ export function ImageStudio() {
         </label>
       </div>
       <label className="block border-2 border-dashed border-border rounded-2xl p-8 text-center cursor-pointer hover:border-primary">
-        <input type="file" accept="image/*" multiple className="hidden" aria-label="اختر الصور"
+        <input type="file" accept="image/*" multiple className="hidden" aria-label="اختر الصور" disabled={busy}
           onChange={(e) => e.target.files && run(Array.from(e.target.files))} />
         <div className="text-4xl mb-2">🖼️</div>
         <div className="font-semibold">{busy ? "جارٍ المعالجة…" : "اختر صوراً (يمكن اختيار عدة صور)"}</div>
@@ -76,14 +78,14 @@ export function ImageStudio() {
                 <div className="truncate font-medium">{it.file.name}</div>
                 {it.out ? (
                   <div className="text-xs text-muted-foreground">
-                    {kb(it.file.size)} ← {kb(it.out.size)} · {arNumber(it.w!)}×{arNumber(it.h!)} ·{" "}
+                    {kb(it.file.size)} ← {kb(it.out.size)} · {arNumber(it.w ?? 0)}×{arNumber(it.h ?? 0)} ·{" "}
                     <span className={it.out.size < it.file.size ? "text-primary" : ""}>
                       {it.out.size < it.file.size ? `وفّرت ${arNumber(Math.round((1 - it.out.size / it.file.size) * 100))}٪` : "الحجم لم ينخفض"}
                     </span>
                   </div>
                 ) : <div className="text-xs text-destructive">تعذّرت قراءة هذا الملف</div>}
               </div>
-              {it.url && <a href={it.url} download={name(it.file)} className="shrink-0 bg-mint-gradient text-primary-foreground px-4 py-2 rounded-xl text-sm font-semibold">تنزيل</a>}
+              {it.url && <Button asChild><a href={it.url} download={it.filename}>تنزيل</a></Button>}
             </li>
           ))}
         </ul>

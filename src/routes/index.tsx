@@ -1,25 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { tools, SITE } from "@/data/tools";
+import { arNumber } from "@/lib/utils";
 import { ToolPreview } from "@/components/ToolPreview";
 import {
   Megaphone, Palette, PenTool, Film, MousePointerClick,
   MessageSquare, ShieldCheck, BarChart3, Briefcase, Sparkles,
-  LayoutGrid, SlidersHorizontal, ArrowLeft,
+  ArrowLeft,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { SecurityShowcase } from "@/components/showcases/SecurityShowcase";
-import { SentimentShowcase } from "@/components/showcases/SentimentShowcase";
 import { WhatsappShowcase } from "@/components/showcases/WhatsappShowcase";
-import { MarketingShowcase } from "@/components/showcases/MarketingShowcase";
-import { LogisticsShowcase } from "@/components/showcases/LogisticsShowcase";
-import { ProjectsShowcase } from "@/components/showcases/ProjectsShowcase";
-import { PaymentsShowcase } from "@/components/showcases/PaymentsShowcase";
 
-import { CrmShowcase } from "@/components/showcases/CrmShowcase";
-import { BloomShowcase } from "@/components/showcases/BloomShowcase";
 
-const HOME_TITLE = "Justlator Tools | ٣٢ أداة ويب عربية مجانية وجاهزة للاستخدام";
-const HOME_DESC = "٣٢ أداة ويب عربية مجانية: QR، عدّ تنازلي، استطلاعات، نماذج، رسوم بيانية، قوائم مطاعم وأكثر. بدون تسجيل، بدون كود، RTL كاملة.";
+const HOME_TITLE = `Justlator Tools | ${arNumber(tools.length)} أدوات عربية ونتائج حقيقية`;
+const HOME_DESC = "أدوات عربية لضغط وتحويل الصور ودمج واستخراج صفحات PDF محلياً، وإنشاء QR وترجمة النصوص والمحتوى. ملفات الصور وPDF لا تغادر جهازك.";
 const HOME_KEYWORDS = "أدوات ويب عربية, مولد QR, عد تنازلي, نماذج تواصل, استطلاعات رأي, أدوات مجانية, أدوات موقع عربي, web tools Arabic, RTL widgets";
 
 export const Route = createFileRoute("/")({
@@ -104,7 +98,7 @@ function Index() {
     name: c,
     tools: tools.filter((t) => t.category === c),
   }));
-  const featuredSlugs = ["whatsapp", "qr-generator", "pricing", "testimonials"];
+  const featuredSlugs = ["image-compressor", "pdf-merge", "qr-generator", "whatsapp"];
   const featured = featuredSlugs
     .map((s) => tools.find((t) => t.slug === s))
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
@@ -156,7 +150,7 @@ function Index() {
         <div className="relative max-w-7xl mx-auto px-6 pt-20 pb-20 md:pt-32 md:pb-28 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[oklch(0.82_0.13_85_/_0.4)] bg-card/50 backdrop-blur-sm text-xs text-muted-foreground mb-6 shadow-[0_0_30px_-5px_oklch(0.82_0.13_85_/_0.3)]">
             <span className="w-2 h-2 rounded-full bg-gold-gradient animate-pulse" />
-            ٣٦ أداة مصمّمة باحتراف · جاهزة للاستخدام
+            {arNumber(tools.length)} أدوات متاحة الآن
           </div>
 
           <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1]">
@@ -165,7 +159,7 @@ function Index() {
           </h1>
 
           <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-            مجموعة من ٣٦ أداة ويب عربية، مصمّمة بأناقة واحتراف، تساعدك على بناء موقع يليق بعملك في دقائق.
+            أدوات عربية لمعالجة الصور وملفات PDF، وإنشاء رموز QR والترجمة والمحتوى.
           </p>
 
           <div className="mt-10 flex items-center justify-center gap-4 flex-wrap">
@@ -191,11 +185,11 @@ function Index() {
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[oklch(0.82_0.13_85_/_0.6)] to-transparent" />
                 <div className="grid grid-cols-3 gap-6 relative">
                   <div className="text-center">
-                    <div className="text-4xl md:text-5xl font-extrabold text-mint-gold-gradient">٣٦</div>
+                    <div className="text-4xl md:text-5xl font-extrabold text-mint-gold-gradient">{arNumber(tools.length)}</div>
                     <div className="text-xs text-muted-foreground mt-1">أداة احترافية</div>
                   </div>
                   <div className="text-center border-x border-[oklch(0.82_0.13_85_/_0.2)]">
-                    <div className="text-4xl md:text-5xl font-extrabold text-mint-gold-gradient">100%</div>
+                    <div className="text-4xl md:text-5xl font-extrabold text-mint-gold-gradient">{arNumber(100)}٪</div>
                     <div className="text-xs text-muted-foreground mt-1">عربي · RTL</div>
                   </div>
                   <div className="text-center">
@@ -224,6 +218,15 @@ function Index() {
           <p className="text-muted-foreground mt-3">اضغط على أي تصميم لتجربة الأداة الفعلية مع التفاصيل التقنية.</p>
         </div>
 
+        <div className="grid sm:grid-cols-2 gap-4 mb-8">
+          {featured.filter((tool) => tool.category === "أدوات الملفات").map((tool) => (
+            <Link key={tool.slug} to="/tools/$slug" params={{ slug: tool.slug }} className="border border-border rounded-lg bg-card p-6 space-y-3 hover:border-primary transition-colors">
+              <span className="text-4xl" aria-hidden>{tool.icon}</span>
+              <h3 className="text-xl font-bold">{tool.name}</h3>
+              <p className="text-sm text-muted-foreground">{tool.description}</p>
+            </Link>
+          ))}
+        </div>
         <div className="space-y-8">
           <Link
             to="/tools/$slug"
@@ -234,59 +237,10 @@ function Index() {
           </Link>
           <Link
             to="/tools/$slug"
-            params={{ slug: "sentiment-ai" }}
-            className="block group transition-transform duration-500 hover:-translate-y-1"
-          >
-            <SentimentShowcase />
-          </Link>
-          <Link
-            to="/tools/$slug"
             params={{ slug: "whatsapp" }}
             className="block group transition-transform duration-500 hover:-translate-y-1"
           >
             <WhatsappShowcase />
-          </Link>
-          <Link
-            to="/tools/$slug"
-            params={{ slug: "marketing-automation" }}
-            className="block group transition-transform duration-500 hover:-translate-y-1"
-          >
-            <MarketingShowcase />
-          </Link>
-          <Link
-            to="/tools/$slug"
-            params={{ slug: "logistics" }}
-            className="block group transition-transform duration-500 hover:-translate-y-1"
-          >
-            <LogisticsShowcase />
-          </Link>
-          <Link
-            to="/tools/$slug"
-            params={{ slug: "projects-kanban" }}
-            className="block group transition-transform duration-500 hover:-translate-y-1"
-          >
-            <ProjectsShowcase />
-          </Link>
-          <Link
-            to="/tools/$slug"
-            params={{ slug: "payments-dashboard" }}
-            className="block group transition-transform duration-500 hover:-translate-y-1"
-          >
-            <PaymentsShowcase />
-          </Link>
-          <Link
-            to="/tools/$slug"
-            params={{ slug: "crm-pipeline" }}
-            className="block group transition-transform duration-500 hover:-translate-y-1"
-          >
-            <CrmShowcase />
-          </Link>
-          <Link
-            to="/tools/$slug"
-            params={{ slug: "bloom-analytics" }}
-            className="block group transition-transform duration-500 hover:-translate-y-1"
-          >
-            <BloomShowcase />
           </Link>
         </div>
       </section>
@@ -296,23 +250,6 @@ function Index() {
       <section id="categories" className="relative max-w-7xl mx-auto px-6 py-20">
         {/* Header row */}
         <div className="flex items-start justify-between gap-6 mb-12 flex-wrap">
-          {/* Filter chips (top-start in RTL) */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="ترتيب"
-              className="w-11 h-11 rounded-2xl bg-card/70 backdrop-blur-md border border-[oklch(0.82_0.13_85_/_0.25)] flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-[oklch(0.82_0.13_85_/_0.6)] transition"
-            >
-              <SlidersHorizontal className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="تصفية"
-              className="w-11 h-11 rounded-2xl bg-card/70 backdrop-blur-md border border-[oklch(0.82_0.13_85_/_0.25)] flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-[oklch(0.82_0.13_85_/_0.6)] transition"
-            >
-              <LayoutGrid className="w-4 h-4" />
-            </button>
-          </div>
           <div className="text-right max-w-xl ms-auto">
             <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-mint-gold-gradient">
               جميع الأدوات
@@ -384,7 +321,7 @@ function Index() {
                     استكشف الفئة
                     <ArrowLeft className="w-4 h-4" />
                     <span className="ms-2 text-[10px] font-medium opacity-70">
-                      {items.length} أداة
+                      {arNumber(items.length)} أداة
                     </span>
                   </div>
                 </div>
@@ -448,7 +385,7 @@ function Index() {
                     </div>
                   </div>
                   <span className="text-[11px] text-emerald-600 bg-emerald-500/10 border border-emerald-400/30 px-3 py-1 rounded-full font-bold">
-                    {items.length} أدوات
+                    {arNumber(items.length)} أدوات
                   </span>
                 </div>
 

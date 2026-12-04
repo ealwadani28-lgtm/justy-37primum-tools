@@ -1,5 +1,7 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { tools, SITE } from "@/data/tools";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { allTools, SITE } from "@/data/tools";
+import { isToolAvailable } from "@/data/tool-availability";
+import { Button } from "@/components/ui/button";
 import { ToolLayout } from "@/components/ToolLayout";
 import { toolRegistry } from "@/tools/registry";
 import { ToolErrorBoundary } from "@/components/ToolErrorBoundary";
@@ -9,7 +11,7 @@ export const Route = createFileRoute("/tools/$slug")({
   // نلقي notFound() في اللودر حتى ترجع الاستجابة 404 حقيقي بدل 200-مع-noindex.
   // Google كان يبلّغ عن هذه الصفحات كـ "Excluded by 'noindex' tag"؛ الآن سيراها كـ 404 عادي.
   loader: ({ params }) => {
-    const t = tools.find((x) => x.slug === params.slug);
+    const t = allTools.find((x) => x.slug === params.slug);
     if (!t) throw notFound();
     return { tool: t };
   },
@@ -19,7 +21,7 @@ export const Route = createFileRoute("/tools/$slug")({
     </div>
   ),
   head: ({ params, loaderData }) => {
-    const t = loaderData?.tool ?? tools.find((x) => x.slug === params.slug);
+    const t = loaderData?.tool ?? allTools.find((x) => x.slug === params.slug);
     if (!t) {
       return {
         meta: [
@@ -48,7 +50,7 @@ export const Route = createFileRoute("/tools/$slug")({
         { name: "twitter:description", content: t.seoDescription },
       ],
       links: [{ rel: "canonical", href: url }],
-      scripts: [
+      scripts: isToolAvailable(t.slug) ? [
         {
           type: "application/ld+json",
           children: JSON.stringify({
@@ -131,15 +133,29 @@ export const Route = createFileRoute("/tools/$slug")({
               },
             ]
           : []),
-      ],
+      ] : [],
     };
   },
 });
 
 function ToolPage() {
   const { slug } = Route.useParams();
-  const tool = tools.find((t) => t.slug === slug);
+  const tool = allTools.find((t) => t.slug === slug);
   if (!tool) throw notFound();
+  if (!isToolAvailable(slug)) {
+    return (
+      <main className="max-w-3xl mx-auto px-6 py-12 space-y-6">
+        <Link to="/" className="text-primary">العودة لجميع الأدوات ←</Link>
+        <h1 className="text-3xl font-bold">{tool.name}</h1>
+        <p role="status" className="text-muted-foreground">هذه الأداة متوقفة مؤقتاً لإعادة تطويرها؛ لا تتوفر للاستخدام حالياً.</p>
+        <h2 className="text-xl font-semibold">أدوات متاحة الآن</h2>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild><Link to="/tools/$slug" params={{ slug: "image-compressor" }}>ضغط وتحويل الصور</Link></Button>
+          <Button asChild variant="outline"><Link to="/tools/$slug" params={{ slug: "pdf-merge" }}>دمج واستخراج صفحات PDF</Link></Button>
+        </div>
+      </main>
+    );
+  }
   const Component = toolRegistry[slug];
 
   return (

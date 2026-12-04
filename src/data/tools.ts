@@ -1,3 +1,5 @@
+import { isToolAvailable } from "./tool-availability";
+
 export type Tool = {
   slug: string;
   name: string;
@@ -24,7 +26,7 @@ export const SITE = {
   tagline: "أدوات ويب عربية مجانية",
 };
 
-export const tools: Tool[] = [
+export const allTools: Tool[] = [
   {
     slug: "image-compressor",
     name: "ضغط وتحويل الصور",
@@ -824,3 +826,5 @@ export const tools: Tool[] = [
     targetAudience: ["الوكالات الرقمية", "المسوّقون الرقميون", "مديرو المنتجات", "الإدارة التنفيذية"],
   },
 ];
+
+export const tools = allTools.filter((tool) => isToolAvailable(tool.slug));

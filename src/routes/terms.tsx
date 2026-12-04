@@ -18,6 +18,7 @@ export const Route = createFileRoute("/terms")({
         { property: "og:type", content: "website" },
         { property: "og:locale", content: "ar_SA" },
         { property: "og:site_name", content: SITE.name },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
       links: [{ rel: "canonical", href: url }],
     };
