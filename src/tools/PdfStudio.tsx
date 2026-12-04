@@ -87,6 +87,7 @@ export function PdfStudio() {
           <Button variant="outline" disabled={busy || files.length < 1 || !range.trim()} onClick={extract}>استخراج</Button>
         </div>
       </div>
+      {files.length < 2 && <p className="text-xs text-muted-foreground">{files.length === 0 ? "اختر ملفين أو أكثر للدمج، أو ملفاً واحداً واكتب أرقام الصفحات للاستخراج." : "أضف ملفاً آخر لتفعيل الدمج، أو اكتب أرقام الصفحات لاستخراجها."}</p>}
       {msg && <p className="text-sm font-medium" role="status">{msg}</p>}
     </div>
   );

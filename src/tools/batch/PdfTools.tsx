@@ -7,7 +7,7 @@ import { arNumber } from "@/lib/utils";
 import { downloadFile } from "../studio/download";
 import { openReader } from "../studio/pdf-engine";
 import { splitGroups, layoutImage, type SplitMode, type PageSize } from "./pdf-batch";
-import { Drop, Privacy, Status, fmtSize, field } from "./ui";
+import { Drop, Need, Privacy, Status, fmtSize, field } from "./ui";
 
 const base = (name: string) => name.replace(/\.pdf$/i, "");
 const canvasBlob = (c: HTMLCanvasElement, type: string, q?: number) =>
@@ -70,6 +70,7 @@ export function PdfCompress() {
         </div>
       )}
       <Button disabled={!file || busy} onClick={run}>ضغط وتنزيل</Button>
+      <Need show={!file}>اختر ملف PDF أولاً ليعمل زر الضغط.</Need>
       <Status msg={msg} />
     </div>
   );
@@ -116,6 +117,7 @@ export function PdfSplit() {
         </label>
       )}
       <Button disabled={!file || busy || (mode !== "each" && !value.trim())} onClick={run}>تقسيم وتنزيل ZIP</Button>
+      <Need show={!file || (mode !== "each" && !value.trim())}>{!file ? "اختر ملف PDF أولاً ليعمل زر التقسيم." : "اكتب طريقة التقسيم في الخانة أعلاه."}</Need>
       <Status msg={msg} />
     </div>
   );
@@ -177,6 +179,7 @@ export function ImagesToPdf() {
         {size !== "fit" && <label className="block">الهامش: {arNumber(margin)}<input type="range" min={0} max={72} value={margin} onChange={(e) => setMargin(+e.target.value)} className="w-full" /></label>}
       </div>
       <Button disabled={!imgs.length || busy} onClick={run}>إنشاء PDF وتنزيله</Button>
+      <Need show={!imgs.length}>أضف صورة واحدة على الأقل ليعمل الزر.</Need>
       <Status msg={msg} />
     </div>
   );

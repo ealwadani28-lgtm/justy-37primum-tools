@@ -99,6 +99,7 @@ export function Translator({ initialSource = "en" }: { initialSource?: Translati
         <Button variant="ghost" disabled={!complete} onClick={download}><Download className="size-4" />تنزيل TXT</Button>
       </div>
     </div>
+    {!loading && !text.trim() && <p className="text-xs text-muted-foreground">الصق نصاً أو اكتبه في الخانة الأولى ليعمل زر الترجمة، ثم يمكنك نسخ الناتج أو تنزيله.</p>}
     <div role="status" aria-live="polite" className="min-h-7 text-sm text-muted-foreground flex items-center gap-2">{loading && <Loader2 className="size-4 animate-spin shrink-0" />}{status}{loading && progress !== null && <span>{arNumber(progress)}٪</span>}</div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     <p className="text-xs text-muted-foreground leading-relaxed border-t border-border pt-4">الترجمة المحلية متاحة بين العربية والإنجليزية. حزم اللغة كبيرة وقد يستغرق تجهيزها وقتاً حسب جهازك واتصالك. الترجمة آلية؛ راجع المصطلحات والمعنى، خصوصاً في النصوص الطبية والقانونية.</p>

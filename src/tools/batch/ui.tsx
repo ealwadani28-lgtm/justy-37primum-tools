@@ -13,6 +13,8 @@ export function Drop({ label, accept, multiple, onFiles, disabled, icon }: { lab
     </label>
   );
 }
+/** Explains why the action button next to it is not usable yet, so no control looks dead. */
+export const Need = ({ show, children }: { show: boolean; children: ReactNode }) => (show ? <p className="text-xs text-muted-foreground">{children}</p> : null);
 export const Status = ({ msg }: { msg: string }) => (msg ? <p className="text-sm font-medium" role="status">{msg}</p> : null);
 export const area = "w-full min-h-48 bg-input border border-border rounded-xl p-3 font-mono text-sm";
 export const field = "bg-input border border-border rounded-xl p-2 min-w-0";
