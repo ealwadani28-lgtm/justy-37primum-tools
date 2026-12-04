@@ -31,13 +31,22 @@ const hints: Record<Mode, string> = {
 };
 const isBox = (m: Mode): m is 'highlight' | 'cover' | 'redact' => m === 'highlight' || m === 'cover' || m === 'redact';
 
-async function textImage(text: string, size: number, ink: string) {
+/** Renders text wrapped to maxWidth canvas px, so long paragraphs stay readable instead of shrinking to one line. */
+async function textImage(text: string, size: number, ink: string, maxWidth = Infinity) {
   await document.fonts.ready;
-  const lines = text.split('\n');
   const c = document.createElement('canvas'), ctx = c.getContext('2d');
   if (!ctx) throw new Error('تعذر رسم النص');
   const font = `${size * 2}px Cairo, sans-serif`;
   ctx.font = font;
+  const lines: string[] = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (const word of para.split(/\s+/u).filter(Boolean)) {
+      const next = line ? `${line} ${word}` : word;
+      if (line && ctx.measureText(next).width + 16 > maxWidth) { lines.push(line); line = word; } else line = next;
+    }
+    lines.push(line);
+  }
   c.width = Math.max(40, ...lines.map((l) => Math.ceil(ctx.measureText(l).width) + 16));
   c.height = Math.ceil(lines.length * size * 2.8 + size * 0.6);
   ctx.font = font; ctx.fillStyle = ink;
@@ -128,7 +137,7 @@ export function PdfEditor() {
   async function addText(cx = 0.5, cy = 0.2) {
     if (!text.trim()) { toast.error('اكتب النص أولاً'); return; }
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--pdf-ink').trim();
-    const img = await textImage(text, fontSize, ink);
+    const img = await textImage(text, fontSize, ink, (0.8 * dimensions.width) / 0.7);
     // Text canvas is drawn at 2px per point; the page preview renders at 1.4px per point.
     addMark(await imageMark('text', img.data, img.width * 0.7, img.height * 0.7, cx, cy, { text, size: fontSize }));
     toast.success('أُضيف النص — اسحبه لمكانه');
@@ -142,7 +151,7 @@ export function PdfEditor() {
   async function retext(mark: Mark, value: string, size: number) {
     if (!value.trim()) return;
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--pdf-ink').trim();
-    const img = await textImage(value, size, ink);
+    const img = await textImage(value, size, ink, (0.8 * dimensions.width) / 0.7);
     const width = (img.width * 0.7) / dimensions.width, height = (img.height * 0.7) / dimensions.height;
     updateMark(mark.id, (m) => ({ ...m, data: img.data, text: value, size, width, height }));
   }
