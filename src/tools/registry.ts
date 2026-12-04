@@ -32,10 +32,14 @@ import { PaymentsDashboard } from "./PaymentsDashboard";
 import { BloomAnalytics } from "./BloomAnalytics";
 import { AiContent } from "./AiContent";
 import { AiImage } from "./AiImage";
+import { ImageStudio } from "./ImageStudio";
+import { PdfStudio } from "./PdfStudio";
 
 export const toolRegistry: Record<string, ComponentType> = {
   "ai-content": AiContent,
   "ai-image": AiImage,
+  "image-compressor": ImageStudio,
+  "pdf-merge": PdfStudio,
   "qr-generator": QrGenerator,
   countdown: Countdown,
   counter: Counter,
