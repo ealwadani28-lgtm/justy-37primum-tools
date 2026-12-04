@@ -350,7 +350,7 @@ export const runSecurityAudit = createServerFn({ method: "POST" })
       };
     }
 
-    if (isBlockedHostname(parsed.hostname) || (await resolvesToPrivateIp(parsed.hostname))) {
+    if ((parsed.port && !["80", "443"].includes(parsed.port)) || isBlockedHostname(parsed.hostname) || (await resolvesToPrivateIp(parsed.hostname))) {
       return {
         url,
         host: parsed.host,
@@ -381,13 +381,31 @@ export const runSecurityAudit = createServerFn({ method: "POST" })
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 15000);
-      const res = await fetch(parsed.toString(), {
-        method: "GET",
-        redirect: "follow",
-        signal: controller.signal,
-        headers: { "User-Agent": "Justlator-SecurityAudit/1.0" },
-      });
+      // Follow redirects manually so every hop is re-checked against internal addresses.
+      let target = parsed;
+      let res: Response | null = null;
+      for (let hop = 0; hop < 5; hop++) {
+        if (
+          !["http:", "https:"].includes(target.protocol) ||
+          (target.port && !["80", "443"].includes(target.port)) ||
+          isBlockedHostname(target.hostname) ||
+          (await resolvesToPrivateIp(target.hostname))
+        ) {
+          throw new Error("blocked redirect target");
+        }
+        res = await fetch(target.toString(), {
+          method: "GET",
+          redirect: "manual",
+          signal: controller.signal,
+          headers: { "User-Agent": "Justlator-SecurityAudit/1.0" },
+        });
+        const loc = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+        if (!loc) break;
+        target = new URL(loc, target);
+        if (hop === 4) throw new Error("too many redirects");
+      }
       clearTimeout(timer);
+      if (!res) throw new Error("no response");
       status = res.status;
       res.headers.forEach((v, k) => {
         allHeaders[k.toLowerCase()] = v;

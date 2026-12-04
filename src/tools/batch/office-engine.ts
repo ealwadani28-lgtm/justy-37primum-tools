@@ -22,6 +22,13 @@ export function officeKind(name: string): OfficeKind | null {
 }
 
 export async function officeToHtml(file: File): Promise<string> {
+  const raw = await convertOfficeToHtml(file);
+  const { default: DOMPurify } = await import("dompurify");
+  // Untrusted documents must never run scripts or active links in the page.
+  return DOMPurify.sanitize(raw, { FORBID_TAGS: ["style", "form", "iframe"], ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|data:image\/)/i });
+}
+
+async function convertOfficeToHtml(file: File): Promise<string> {
   const kind = officeKind(file.name);
   if (kind === "word") {
     const mammoth = await import("mammoth");

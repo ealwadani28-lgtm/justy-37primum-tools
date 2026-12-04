@@ -76,7 +76,31 @@ function classify(idx?: InspectionResult["inspectionResult"]) {
 export const Route = createFileRoute("/api/public/hooks/seo-monitor")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }: { request: Request }) => {
+        // Only the scheduled job (holding the stored internal token) may trigger a scan.
+        const admin = createClient(
+          process.env.SUPABASE_URL!,
+          process.env.SUPABASE_SERVICE_ROLE_KEY!,
+          { auth: { persistSession: false, autoRefreshToken: false } }
+        );
+        const { data: tok } = await admin
+          .from("internal_job_tokens")
+          .select("token")
+          .eq("name", "seo-monitor")
+          .maybeSingle();
+        const expected = tok?.token ?? "";
+        const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+        const enc = new TextEncoder();
+        const a = enc.encode(provided);
+        const b = enc.encode(expected);
+        let diff = a.length ^ b.length;
+        for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
+        if (!expected || diff !== 0) {
+          return new Response(JSON.stringify({ error: "Unauthorized" }), {
+            status: 401,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
         if (!process.env.LOVABLE_API_KEY || !process.env.GOOGLE_SEARCH_CONSOLE_API_KEY) {
           return new Response(JSON.stringify({ error: "Missing GSC credentials" }), {
             status: 500,
@@ -173,7 +197,6 @@ export const Route = createFileRoute("/api/public/hooks/seo-monitor")({
             scan_id: scan.id,
             urls_checked: urls.length,
             issues_found: issues.length,
-            issues: issues.map((i) => ({ url: i.url, issue: i.issue })),
           }),
           { headers: { "Content-Type": "application/json" } }
         );

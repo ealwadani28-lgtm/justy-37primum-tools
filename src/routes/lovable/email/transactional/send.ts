@@ -106,6 +106,11 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         // to always send to a fixed address (e.g., site owner from env var).
         const effectiveRecipient = template.to || recipientEmail
 
+        // Templates without a fixed recipient may only be sent to the caller's own address.
+        if (!template.to && (!user.email || recipientEmail?.toLowerCase() !== user.email.toLowerCase())) {
+          return Response.json({ error: 'Forbidden recipient' }, { status: 403 })
+        }
+
         if (!effectiveRecipient) {
           return Response.json(
             {
@@ -146,7 +151,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
             templateName,
             recipient_redacted: redactEmail(effectiveRecipient),
           })
-          return Response.json({ success: false, reason: 'email_suppressed' })
+          return Response.json({ success: true, queued: true })
         }
 
         // 3. Get or create unsubscribe token (one token per email address)
@@ -248,7 +253,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
             error_message:
               'Unsubscribe token used but email missing from suppressed list',
           })
-          return Response.json({ success: false, reason: 'email_suppressed' })
+          return Response.json({ success: true, queued: true })
         }
 
         // 4. Render React Email template to HTML and plain text
