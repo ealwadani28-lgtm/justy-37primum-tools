@@ -1,12 +1,12 @@
-2 failing findings.
+1 failing finding.
 
 | Finding | Level | State |
 |---|---|---|
-| Improve the translator page and its search snippet | low | failing |
-| Social previews omit sharing images | low | failing |
+| Improve the Arabic–English translator page | low | failing |
 | Public pages explain their purpose clearly | mid | passing |
-| Search titles and descriptions fit the site | low | passing |
-| Structured data matches the public pages | low | passing |
+| Titles and descriptions clearly identify the site | low | passing |
+| Social previews describe each page | low | passing |
+| Structured data matches the page content | low | passing |
 | Google Search Console is set up | low | passing |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
