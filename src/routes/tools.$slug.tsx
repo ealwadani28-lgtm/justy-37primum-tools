@@ -165,15 +165,23 @@ function ToolPage() {
     <main className="max-w-5xl mx-auto px-4 md:px-6 py-10 space-y-7">
       <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← جميع أدوات Justlator</Link>
       <header className="space-y-3">
-        <h1 className="text-3xl md:text-4xl font-bold leading-relaxed">ترجمة انجليزي عربي مجاناً — الصق النص وانسخ الترجمة</h1>
+        <h1 className="text-3xl md:text-4xl font-bold leading-relaxed">مترجم انجليزي عربي فوري مجاناً — الصق النص وانسخ الترجمة</h1>
         <p className="text-muted-foreground leading-relaxed">{tool.description}</p>
       </header>
-      <section className="border-y border-border py-6" aria-label="مترجم النصوص">
+      <section className="border-y border-border py-6" aria-label="مترجم انجليزي عربي فوري">
         {Component && <ToolErrorBoundary toolName={tool.name}><Component /></ToolErrorBoundary>}
       </section>
+      <section className="space-y-4" aria-labelledby="translator-how-to">
+        <h2 id="translator-how-to" className="text-2xl font-bold">كيف تترجم من الإنجليزية إلى العربية والعكس؟</h2>
+        <ol className="list-decimal list-inside space-y-2 text-muted-foreground leading-loose">
+          <li><strong className="text-foreground">اكتب النص أو الصقه:</strong> يكتشف المترجم اللغة ويختار الاتجاه تلقائياً، ويمكنك تبديل اللغتين يدوياً.</li>
+          <li><strong className="text-foreground">اضغط «ترجم النص»:</strong> تتم الترجمة داخل متصفحك، ويُنزَّل محرك اللغة العام عند أول استخدام فقط.</li>
+          <li><strong className="text-foreground">انسخ الترجمة أو نزّلها:</strong> استخدم الناتج مباشرة أو احفظه بصيغة TXT دون إنشاء حساب.</li>
+        </ol>
+      </section>
       <section className="space-y-3">
-        <h2 className="text-2xl font-bold">خصوصية النصوص والملفات</h2>
-        <p className="text-muted-foreground leading-loose">فتح ملف TXT اختياري وليس شرطاً للترجمة. الملف يُقرأ محلياً، والنص الملصق يُترجم داخل المتصفح دون إرساله إلى خدمة خارجية. أول استخدام يتطلب تنزيل حزمة اللغة العامة وقد يستغرق عدة دقائق؛ راجع الترجمة الآلية قبل اعتمادها.</p>
+        <h2 className="text-2xl font-bold">ترجمة فورية مع بقاء النصوص على جهازك</h2>
+        <p className="text-muted-foreground leading-loose">فتح ملف TXT اختياري وليس شرطاً للترجمة. الملف يُقرأ محلياً، والنص الملصق يُترجم داخل المتصفح دون إرساله إلى خدمة خارجية. أول استخدام يتطلب تنزيل حزمة اللغة العامة وقد يستغرق عدة دقائق؛ بعد تجهيزها يمكنك ترجمة النصوص مباشرة. الترجمة آلية، لذا راجع المعنى والمصطلحات المتخصصة قبل اعتمادها.</p>
         <Link to="/translate-arabic-english-offline" className="text-primary underline underline-offset-4">ترجمة عربي انجليزي بدون نت — متى تعمل وما حدودها؟</Link>
       </section>
     </main>

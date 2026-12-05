@@ -46,7 +46,7 @@ function OfflineTranslation() {
     <section className="space-y-4">
       <h2 className="text-2xl font-bold">حدود الترجمة المحلية</h2>
       <p className="text-muted-foreground leading-loose">هذه ترجمة آلية بين العربية والإنجليزية وليست ترجمة بشرية معتمدة. قد تحتاج الأسماء والمصطلحات المتخصصة إلى مراجعة. تقسيم النصوص الطويلة يحافظ على جميع الأجزاء، لكنه قد يقلل السياق بين المقاطع. لا تدعم هذه الصفحة ترجمة PDF أو استخراج النص من الصور.</p>
-      <Link to="/tools/$slug" params={{ slug: "translator" }} className="text-primary underline underline-offset-4">مترجم النصوص من الإنجليزية إلى العربية</Link>
+      <Link to="/tools/$slug" params={{ slug: "translator" }} className="text-primary underline underline-offset-4">افتح مترجم انجليزي عربي فوري للنصوص</Link>
     </section>
   </main>;
 }

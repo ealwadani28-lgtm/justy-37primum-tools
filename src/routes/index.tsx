@@ -245,8 +245,8 @@ function Index() {
         <div className="grid sm:grid-cols-2 gap-4 mb-8">
           <Link to="/tools/$slug" params={{ slug: "translator" }} className="border border-border rounded-lg bg-card p-6 space-y-3 hover:border-primary transition-colors">
             <span className="text-4xl" aria-hidden>🌐</span>
-            <h3 className="text-xl font-bold">ترجمة انجليزي عربي — الصق، ترجم، انسخ</h3>
-            <p className="text-sm text-muted-foreground">نصوصك تبقى على جهازك. ترجمة محلية دون رفع مستند أو تسجيل.</p>
+            <h3 className="text-xl font-bold">مترجم انجليزي عربي فوري — الصق، ترجم، انسخ</h3>
+            <p className="text-sm text-muted-foreground">اكتشاف تلقائي للغة وترجمة محلية دون رفع النص أو تسجيل؛ نصوصك تبقى على جهازك.</p>
             <span className="inline-flex items-center gap-2 text-primary text-sm">افتح المترجم <ArrowLeft className="size-4" /></span>
           </Link>
           {featured.filter((tool) => tool.category === "أدوات الملفات").map((tool) => (
