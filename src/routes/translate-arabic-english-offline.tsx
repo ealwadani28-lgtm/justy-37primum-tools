@@ -3,6 +3,7 @@ import { Translator } from "@/tools/Translator";
 import { ToolErrorBoundary } from "@/components/ToolErrorBoundary";
 import { Languages } from "lucide-react";
 import { SITE } from "@/data/tools";
+import { socialImageMeta } from "@/lib/social";
 
 const title = "ترجمة عربي انجليزي بدون نت — الصق النص وانسخ الترجمة | Justlator";
 const description = "ترجمة عربي انجليزي محلياً داخل المتصفح بدون تسجيل. الصق النص أو افتح ملف TXT وانسخ النتيجة. تحتاج لتنزيل حزمة اللغة أول مرة؛ لا نرفع النص أو الملف.";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/translate-arabic-english-offline")({
       { property: "og:url", content: `${SITE.url}/translate-arabic-english-offline` },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "index, follow" },
+      ...socialImageMeta("offline-translator", "ترجمة عربي انجليزي دون اتصال بعد تنزيل حزمة اللغة أول مرة"),
     ],
     links: [{ rel: "canonical", href: `${SITE.url}/translate-arabic-english-offline` }],
   }),

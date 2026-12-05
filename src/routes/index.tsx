@@ -11,6 +11,7 @@ import type { LucideIcon } from "lucide-react";
 import { SecurityShowcase } from "@/components/showcases/SecurityShowcase";
 import { WhatsappShowcase } from "@/components/showcases/WhatsappShowcase";
 import { Button } from "@/components/ui/button";
+import { socialImageMeta } from "@/lib/social";
 
 
 const HOME_TITLE = `Justlator Tools | ${arNumber(tools.length)} أدوات عربية ونتائج حقيقية`;
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: HOME_TITLE },
       { name: "twitter:description", content: HOME_DESC },
+      ...socialImageMeta("home", "Justlator Tools — أدوات عربية احترافية تعمل من المتصفح"),
     ],
     links: [{ rel: "canonical", href: SITE.url }],
     scripts: [

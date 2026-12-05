@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { tools, SITE } from "@/data/tools";
 import { arNumber } from "@/lib/utils";
 import { ContactForm } from "@/components/ContactForm";
+import { socialImageMeta } from "@/lib/social";
 
 export const Route = createFileRoute("/about")({
   component: AboutPage,
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/about")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
+        ...socialImageMeta("about", "عن Justlator Tools — أدوات عربية مجانية من المتصفح"),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [

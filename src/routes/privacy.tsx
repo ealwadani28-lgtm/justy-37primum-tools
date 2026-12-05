@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SITE } from "@/data/tools";
 import { toArabicDigits } from "@/lib/utils";
+import { socialImageMeta } from "@/lib/social";
 
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/privacy")({
         { property: "og:locale", content: "ar_SA" },
         { property: "og:site_name", content: SITE.name },
         { name: "twitter:card", content: "summary_large_image" },
+        ...socialImageMeta("privacy", "سياسة الخصوصية في Justlator Tools"),
       ],
       links: [{ rel: "canonical", href: url }],
     };

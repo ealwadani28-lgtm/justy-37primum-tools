@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SITE } from "@/data/tools";
+import { socialImageMeta } from "@/lib/social";
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/terms")({
         { property: "og:locale", content: "ar_SA" },
         { property: "og:site_name", content: SITE.name },
         { name: "twitter:card", content: "summary_large_image" },
+        ...socialImageMeta("terms", "شروط استخدام Justlator Tools"),
       ],
       links: [{ rel: "canonical", href: url }],
     };

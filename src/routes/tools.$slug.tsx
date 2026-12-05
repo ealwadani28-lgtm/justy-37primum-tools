@@ -6,6 +6,7 @@ import { ToolLayout } from "@/components/ToolLayout";
 import { toolRegistry } from "@/tools/registry";
 import { ToolErrorBoundary } from "@/components/ToolErrorBoundary";
 import { PdfEditor } from "@/tools/studio/PdfEditor";
+import { socialImageMeta } from "@/lib/social";
 
 export const Route = createFileRoute("/tools/$slug")({
   component: ToolPage,
@@ -49,6 +50,7 @@ export const Route = createFileRoute("/tools/$slug")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: t.seoTitle },
         { name: "twitter:description", content: t.seoDescription },
+        ...socialImageMeta(`tools/${t.slug}`, `${t.name} — ${t.description}`),
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: isToolAvailable(t.slug) ? [
@@ -163,7 +165,7 @@ function ToolPage() {
     <main className="max-w-5xl mx-auto px-4 md:px-6 py-10 space-y-7">
       <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← جميع أدوات Justlator</Link>
       <header className="space-y-3">
-        <h1 className="text-3xl md:text-4xl font-bold leading-relaxed">ترجمة انجليزي عربي — مترجم النصوص</h1>
+        <h1 className="text-3xl md:text-4xl font-bold leading-relaxed">ترجمة انجليزي عربي مجاناً — الصق النص وانسخ الترجمة</h1>
         <p className="text-muted-foreground leading-relaxed">{tool.description}</p>
       </header>
       <section className="border-y border-border py-6" aria-label="مترجم النصوص">
