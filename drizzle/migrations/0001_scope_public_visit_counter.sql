@@ -1,0 +1,1 @@
+ALTER POLICY "Anyone can read visit counter" ON public.visit_counter USING (id = 1);
