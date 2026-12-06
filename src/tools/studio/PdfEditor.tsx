@@ -294,8 +294,8 @@ export function PdfEditor() {
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-5 grid lg:grid-cols-[180px_minmax(0,1fr)_220px] gap-5 items-start">
           <aside className="flex lg:flex-col gap-2 overflow-x-auto lg:overflow-y-auto lg:max-h-[70vh] pb-2">
             {pages.map((p, i) => (
-              <Button key={p.id} variant={i === current ? 'secondary' : 'ghost'} className="shrink-0 justify-start" onClick={() => { setCurrent(i); setSelected(null); }}>
-                <span className="border border-border rounded-sm px-2 py-1 text-xs">{arNumber(i + 1)}</span>{p.marks.length > 0 && <PenLine className="text-primary" />}
+              <Button key={p.id} aria-label={`صفحة ${arNumber(i + 1)}`} variant="ghost" className={`shrink-0 justify-start gap-2 border ${i === current ? 'border-primary bg-primary/15 text-primary' : 'border-border text-foreground'}`} onClick={() => { setCurrent(i); setSelected(null); }}>
+                <span className="text-sm font-medium">صفحة {arNumber(i + 1)}</span>{p.marks.length > 0 && <PenLine className="text-primary" />}
               </Button>
             ))}
           </aside>
