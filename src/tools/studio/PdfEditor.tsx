@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { SignaturePad, trimmedSignature } from './SignaturePad';
 import { Link } from '@tanstack/react-router';
 import { PDFDocument } from 'pdf-lib';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
@@ -203,16 +204,6 @@ export function PdfEditor() {
     updateMark(d.id, (m) => ({ ...m, x: p.x - d.x, y: p.y - d.y }));
   }
   function finishDrag() { if (drag.current) { const old = drag.current.old; setUndo((h) => [...h, old]); setRedo([]); drag.current = null; } }
-  const signLast = useRef<{ x: number; y: number } | null>(null), signMid = useRef<{ x: number; y: number } | null>(null);
-  function signPoint(e: { clientX: number; clientY: number }, c: HTMLCanvasElement) { const r = c.getBoundingClientRect(); return { x: ((e.clientX - r.left) * c.width) / r.width, y: ((e.clientY - r.top) * c.height) / r.height }; }
-  function signTo(ctx: CanvasRenderingContext2D, p: { x: number; y: number }) {
-    const last = signLast.current, mid0 = signMid.current; if (!last || !mid0) return;
-    if (Math.hypot(p.x - last.x, p.y - last.y) < 0.8) return;
-    const mid = { x: (last.x + p.x) / 2, y: (last.y + p.y) / 2 };
-    ctx.beginPath(); ctx.moveTo(mid0.x, mid0.y); ctx.quadraticCurveTo(last.x, last.y, mid.x, mid.y); ctx.stroke();
-    signLast.current = p; signMid.current = mid;
-  }
-  function signEnd(c: HTMLCanvasElement) { const ctx = c.getContext('2d'), last = signLast.current, mid = signMid.current; if (ctx && last && mid && drawing.current) { ctx.beginPath(); ctx.moveTo(mid.x, mid.y); ctx.lineTo(last.x, last.y); ctx.stroke(); } drawing.current = false; signLast.current = signMid.current = null; }
   function movePage(direction: number) { const next = [...pages], dest = current + direction, a = next[current], b = next[dest]; if (!a || !b) return; next[current] = b; next[dest] = a; commit(next); setCurrent(dest); }
   function doUndo() { const prev = undo.at(-1); if (!prev) return; setRedo((o) => [...o, pages]); setPages(prev); setUndo((o) => o.slice(0, -1)); setCurrent((i) => Math.min(i, prev.length - 1)); setSelected(null); }
   function doRedo() { const next = redo.at(-1); if (!next) return; setUndo((o) => [...o, pages]); setPages(next); setRedo((o) => o.slice(0, -1)); setCurrent((i) => Math.min(i, next.length - 1)); setSelected(null); }
@@ -357,12 +348,9 @@ export function PdfEditor() {
           <div className="w-full max-w-lg rounded-lg border border-border bg-card p-5 space-y-4">
             <div className="flex justify-between"><h2 className="text-xl font-bold">توقيعك</h2><Button size="icon" variant="ghost" title="إغلاق" aria-label="إغلاق التوقيع" onClick={() => setSignOpen(false)}><X /></Button></div>
             <p className="text-xs text-muted-foreground">ارسم بالفأرة أو بإصبعك داخل المربع.</p>
-            <canvas ref={signatureCanvas} width={600} height={180} aria-label="لوحة التوقيع" className="w-full bg-paper rounded-md border border-border touch-none cursor-crosshair"
-              onPointerDown={(e) => { e.preventDefault(); const c = e.currentTarget, ctx = c.getContext('2d'); if (!ctx) return; drawing.current = true; hasSignature.current = true; c.setPointerCapture(e.pointerId); const p = signPoint(e, c); ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--pdf-ink').trim(); ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); ctx.fill(); signLast.current = p; signMid.current = p; }}
-              onPointerMove={(e) => { if (!drawing.current) return; const c = e.currentTarget, ctx = c.getContext('2d'); if (!ctx) return; const events = e.nativeEvent.getCoalescedEvents?.() ?? []; for (const ev of events.length ? events : [e.nativeEvent]) signTo(ctx, signPoint(ev, c)); }}
-              onPointerUp={(e) => signEnd(e.currentTarget)} onPointerCancel={(e) => signEnd(e.currentTarget)} onLostPointerCapture={(e) => signEnd(e.currentTarget)} />
+            <SignaturePad canvasRef={signatureCanvas} inkRef={hasSignature} />
             <div className="flex gap-2">
-              <Button onClick={() => { const c = signatureCanvas.current; if (!hasSignature.current || !c) { toast.error('ارسم توقيعك أولاً'); return; } const data = c.toDataURL('image/png'); hasSignature.current = false; setSignOpen(false); void addPicture('signature', data).catch(() => toast.error('تعذرت إضافة التوقيع')); }}>اعتماد التوقيع</Button>
+              <Button onClick={() => { const c = signatureCanvas.current; if (!hasSignature.current || !c) { toast.error('ارسم توقيعك أولاً'); return; } const data = trimmedSignature(c); hasSignature.current = false; setSignOpen(false); void addPicture('signature', data).catch(() => toast.error('تعذرت إضافة التوقيع')); }}>اعتماد التوقيع</Button>
               <Button variant="outline" onClick={() => { const c = signatureCanvas.current; c?.getContext('2d')?.clearRect(0, 0, c.width, c.height); hasSignature.current = false; }}>مسح</Button>
             </div>
             <p className="text-xs text-muted-foreground">توقيع مرئي فقط، ليس توقيعاً رقمياً بشهادة.</p>
