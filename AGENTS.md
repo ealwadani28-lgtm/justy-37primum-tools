@@ -9,3 +9,4 @@
 
 - Large runtime binaries (translation ort-wasm) are excluded from PWA precache and cached on first use — workbox fails the build on files over the precache limit.
 - Multi-file outputs (e.g. PDF split) download as one ZIP built in-browser with fflate; browsers block repeated programmatic downloads.
+- Signature drawing uses one native raw-update stream (pointermove fallback), batched measured samples, and a temporary tip layer; commit the tip on release so export stays exact without midpoint latency or predicted ink.

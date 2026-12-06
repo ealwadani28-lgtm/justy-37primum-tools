@@ -1,59 +1,68 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
-
-type P = { x: number; y: number };
+import { SignatureStroke, type SignaturePoint } from './signature-stroke';
 
 /** Freehand signature canvas: native pointer listeners, cached geometry and context,
  *  device-pixel sizing and every coalesced point, so strokes follow the hand without lag. */
 export function SignaturePad({ canvasRef, inkRef }: { canvasRef: MutableRefObject<HTMLCanvasElement | null>; inkRef: MutableRefObject<boolean> }) {
   const local = useRef<HTMLCanvasElement | null>(null);
+  const tipCanvas = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
-    const c = local.current; if (!c) return;
+    const c = local.current, tip = tipCanvas.current; if (!c || !tip) return;
     canvasRef.current = c;
     const dpr = Math.max(1, window.devicePixelRatio || 1);
     const r0 = c.getBoundingClientRect();
     c.width = Math.round(r0.width * dpr); c.height = Math.round(r0.height * dpr);
-    const ctx = c.getContext('2d', { desynchronized: true }) as CanvasRenderingContext2D | null; if (!ctx) return;
-    const ink = getComputedStyle(document.documentElement).getPropertyValue('--pdf-ink').trim() || '#111';
-    const setup = () => { ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 2.6 * dpr; };
+    tip.width = c.width; tip.height = c.height;
+    const ctx = c.getContext('2d', { desynchronized: true });
+    const tipCtx = tip.getContext('2d', { desynchronized: true }); if (!ctx || !tipCtx) return;
+    const ink = getComputedStyle(document.documentElement).getPropertyValue('--pdf-ink').trim();
+    const setup = () => { for (const context of [ctx, tipCtx]) { context.strokeStyle = ink; context.fillStyle = ink; context.lineCap = 'round'; context.lineJoin = 'round'; context.lineWidth = 2.6 * dpr; } };
     setup();
-    let rect = r0, active = -1, last: P | null = null, mid: P | null = null;
-    const pt = (e: PointerEvent): P => ({ x: (e.clientX - rect.left) * dpr, y: (e.clientY - rect.top) * dpr });
-    const to = (p: P) => {
-      if (!last || !mid) return;
-      const m = { x: (last.x + p.x) / 2, y: (last.y + p.y) / 2 };
-      ctx.beginPath(); ctx.moveTo(mid.x, mid.y); ctx.quadraticCurveTo(last.x, last.y, m.x, m.y); ctx.stroke();
-      last = p; mid = m;
-    };
+    let rect = r0, active = -1, stroke: SignatureStroke | null = null;
+    const pt = (e: PointerEvent): SignaturePoint => ({ x: (e.clientX - rect.left) * c.width / rect.width, y: (e.clientY - rect.top) * c.height / rect.height });
+    const clearTip = () => tipCtx.clearRect(0, 0, tip.width, tip.height);
     const down = (e: PointerEvent) => {
       if (active !== -1) return;
       e.preventDefault(); active = e.pointerId; c.setPointerCapture(e.pointerId);
       rect = c.getBoundingClientRect(); setup();
-      const p = pt(e); last = mid = p; inkRef.current = true;
+      const p = pt(e); stroke = new SignatureStroke(p); inkRef.current = true;
       ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
     };
     const move = (e: PointerEvent) => {
-      if (e.pointerId !== active) return;
-      e.preventDefault();
+      if (e.pointerId !== active || !stroke) return;
+      if (e.cancelable) e.preventDefault();
       const list = e.getCoalescedEvents?.() ?? [];
-      for (const ev of list.length ? list : [e]) to(pt(ev));
+      stroke.append(ctx, (list.length ? list : [e]).map(pt));
+      clearTip(); stroke.tip(tipCtx);
     };
     const up = (e: PointerEvent) => {
       if (e.pointerId !== active) return;
-      if (last && mid) { ctx.beginPath(); ctx.moveTo(mid.x, mid.y); ctx.lineTo(last.x, last.y); ctx.stroke(); }
-      active = -1; last = mid = null;
+      if (stroke) {
+        if (e.type === 'pointerup') stroke.append(ctx, [pt(e)]);
+        stroke.tip(ctx);
+      }
+      clearTip(); active = -1; stroke = null;
+      if (c.hasPointerCapture(e.pointerId)) c.releasePointerCapture(e.pointerId);
     };
     const opts = { passive: false } as AddEventListenerOptions;
-    c.addEventListener('pointerdown', down, opts); c.addEventListener('pointermove', move, opts);
+    // Raw updates avoid frame-aligned pointermove delays. Never subscribe to both:
+    // the same physical samples would otherwise be rendered twice.
+    const moveEvent = 'onpointerrawupdate' in c && window.isSecureContext ? 'pointerrawupdate' : 'pointermove';
+    const onMove: EventListener = (event) => { if (event instanceof PointerEvent) move(event); };
+    c.addEventListener('pointerdown', down, opts); c.addEventListener(moveEvent, onMove, opts);
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('lostpointercapture', up);
     const stopTouch = (e: TouchEvent) => e.preventDefault();
     c.addEventListener('touchstart', stopTouch, opts); c.addEventListener('touchmove', stopTouch, opts);
     return () => {
-      c.removeEventListener('pointerdown', down); c.removeEventListener('pointermove', move);
+      c.removeEventListener('pointerdown', down); c.removeEventListener(moveEvent, onMove);
       c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.removeEventListener('lostpointercapture', up);
       c.removeEventListener('touchstart', stopTouch); c.removeEventListener('touchmove', stopTouch);
     };
   }, [canvasRef, inkRef]);
-  return <canvas ref={local} aria-label="لوحة التوقيع" className="w-full h-48 bg-paper rounded-md border border-border touch-none cursor-crosshair" />;
+  return <div className="relative w-full h-48 bg-paper rounded-md border border-border overflow-hidden">
+    <canvas ref={local} aria-label="لوحة التوقيع" className="block w-full h-full touch-none cursor-crosshair" />
+    <canvas ref={tipCanvas} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none" />
+  </div>;
 }
 
 /** PNG of the drawn ink cropped to its bounds (with a small margin), so the placed box hugs the signature. */
