@@ -66,7 +66,7 @@ export function PdfEditor() {
   const [selected, setSelected] = useState<string | null>(null), [zoom, setZoom] = useState(100);
   const [undo, setUndo] = useState<PagePlan[][]>([]), [redo, setRedo] = useState<PagePlan[][]>([]);
   const [draft, setDraft] = useState<Box | null>(null);
-  const drag = useRef<{ id: string; x: number; y: number; old: PagePlan[] } | null>(null);
+  const drag = useRef<{ id: string; x: number; y: number; old: PagePlan[]; resize?: boolean } | null>(null);
   const boxStart = useRef<{ x: number; y: number } | null>(null), drawing = useRef(false), hasSignature = useRef(false);
   const page = pages[current];
   const selectedMark = page?.marks.find((m) => m.id === selected);
@@ -184,7 +184,24 @@ export function PdfEditor() {
     drag.current = { id: mark.id, x: p.x - mark.x, y: p.y - mark.y, old: pages };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
-  function moveDrag(e: React.PointerEvent<HTMLDivElement>) { const d = drag.current, p = point(e); if (!d || !p) return; updateMark(d.id, (m) => ({ ...m, x: p.x - d.x, y: p.y - d.y })); }
+  function startResize(e: React.PointerEvent<HTMLDivElement>, mark: Mark) {
+    if (mode !== 'select') return;
+    e.stopPropagation(); e.preventDefault(); setSelected(mark.id);
+    drag.current = { id: mark.id, x: 0, y: 0, old: pages, resize: true };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function moveDrag(e: React.PointerEvent<HTMLDivElement>) {
+    const d = drag.current, p = point(e); if (!d || !p) return;
+    if (d.resize) {
+      updateMark(d.id, (m) => {
+        let width = Math.max(0.02, p.x - m.x), height = Math.max(0.01, p.y - m.y);
+        if (m.data) { const ratio = m.height / m.width; height = width * ratio; if (m.y + height > 1) { height = 1 - m.y; width = height / ratio; } }
+        return { ...m, width, height };
+      });
+      return;
+    }
+    updateMark(d.id, (m) => ({ ...m, x: p.x - d.x, y: p.y - d.y }));
+  }
   function finishDrag() { if (drag.current) { const old = drag.current.old; setUndo((h) => [...h, old]); setRedo([]); drag.current = null; } }
   const signLast = useRef<{ x: number; y: number } | null>(null), signMid = useRef<{ x: number; y: number } | null>(null);
   function signPoint(e: { clientX: number; clientY: number }, c: HTMLCanvasElement) { const r = c.getBoundingClientRect(); return { x: ((e.clientX - r.left) * c.width) / r.width, y: ((e.clientY - r.top) * c.height) / r.height }; }
@@ -297,6 +314,7 @@ export function PdfEditor() {
                 {page?.marks.map((mark) => (
                   <div key={mark.id} data-testid="pdf-mark" data-kind={mark.kind} title={modes.find((m) => m.id === mark.kind)?.label} className={`absolute ${mode === 'select' ? 'cursor-move' : 'pointer-events-none'} ${selected === mark.id ? 'outline outline-2 outline-primary' : ''} ${mark.kind === 'cover' ? 'bg-paper' : mark.kind === 'redact' ? 'bg-paper-ink' : mark.kind === 'highlight' ? 'bg-document-highlight' : ''}`} style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%`, width: `${mark.width * 100}%`, height: `${mark.height * 100}%` }} onPointerDown={(e) => startDrag(e, mark)} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag}>
                     {mark.data && <img src={mark.data} alt={mark.kind === 'signature' ? 'التوقيع' : mark.kind === 'text' ? 'النص المضاف' : 'الصورة المضافة'} draggable={false} className="w-full h-full pointer-events-none" />}
+                    {mode === 'select' && selected === mark.id && <div role="slider" aria-label="تغيير حجم العنصر" aria-valuenow={Math.round(mark.width * 100)} title="اسحب لتغيير الحجم" className="absolute -bottom-2.5 -right-2.5 size-5 rounded-full bg-primary border-2 border-background shadow-md cursor-nwse-resize touch-none" onPointerDown={(e) => startResize(e, mark)} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} />}
                   </div>
                 ))}
                 {draft && <div className={`absolute outline outline-1 outline-primary ${mode === 'cover' ? 'bg-paper' : mode === 'redact' ? 'bg-paper-ink' : 'bg-document-highlight'}`} style={{ left: `${draft.x * 100}%`, top: `${draft.y * 100}%`, width: `${draft.width * 100}%`, height: `${draft.height * 100}%` }} />}
